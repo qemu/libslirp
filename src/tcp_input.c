@@ -974,8 +974,10 @@ findso:
                 so->so_state &= SS_PERSISTENT_MASK;
                 so->so_state |= SS_NOFDREF; /* CTL_CMD */
             } else {
+                /* No application, just close from our side  */
                 needoutput = 1;
                 tp->t_state = TCPS_FIN_WAIT_1;
+                tp->t_timer[TCPT_KEEP] = TCPTV_KEEPINTVL;
             }
         } else {
             soisfconnected(so);
@@ -1320,8 +1322,11 @@ dodata:
         case TCPS_ESTABLISHED:
             if (so->so_emu == EMU_CTL) /* no shutdown on socket */
                 tp->t_state = TCPS_LAST_ACK;
-            else
+            else {
+                /* Peer has sent FIN, start probing our guest for keepalive */
                 tp->t_state = TCPS_CLOSE_WAIT;
+                tp->t_timer[TCPT_KEEP] = TCPTV_KEEPINTVL;
+            }
             break;
 
         /*

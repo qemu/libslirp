@@ -356,7 +356,9 @@ void tcp_sockclosed(struct tcpcb *tp)
 
     case TCPS_SYN_RECEIVED:
     case TCPS_ESTABLISHED:
+        /* Guest closed, start probing peer for keepalive */
         tp->t_state = TCPS_FIN_WAIT_1;
+        tp->t_timer[TCPT_KEEP] = TCPTV_KEEPINTVL;
         break;
 
     case TCPS_CLOSE_WAIT:
