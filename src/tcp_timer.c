@@ -272,7 +272,7 @@ static struct tcpcb *tcp_timers(register struct tcpcb *tp, int timer)
          * alive, otherwise if the other side does not probe itself and just
          * also forgets the connection, we would stay connected forever.
          */
-        if (tp->t_state <= TCPS_ESTABLISHED && slirp_do_keepalive
+        if ((tp->t_state <= TCPS_ESTABLISHED && slirp_do_keepalive)
          || tp->t_state == TCPS_CLOSE_WAIT
          || tp->t_state == TCPS_FIN_WAIT_1) {
             if (tp->t_idle >= TCPTV_KEEP_IDLE + TCP_MAXIDLE)
