@@ -132,5 +132,5 @@ migration-test:
   - tar xvf "qemu-${QEMU_VERSION}.tar.xz"
   - cd "qemu-${QEMU_VERSION}"
   - ./configure --target-list=x86_64-softmmu
-  - make
+  - make build/qemu-system-x86_64 build/tests/qtest/migration-test
   - QTEST_QEMU_BINARY=./build/qemu-system-x86_64 ./build/tests/qtest/migration-test
