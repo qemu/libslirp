@@ -1618,6 +1618,17 @@ int slirp_add_hostxfwd(Slirp *slirp,
                        const struct sockaddr *gaddr, socklen_t gaddrlen,
                        int flags)
 {
+    return slirp_add_hostxfwd_bound(slirp, haddr, haddrlen, gaddr, gaddrlen,
+                                    flags, NULL, NULL);
+}
+
+int slirp_add_hostxfwd_bound(Slirp *slirp,
+                             const struct sockaddr *haddr, socklen_t haddrlen,
+                             const struct sockaddr *gaddr, socklen_t gaddrlen,
+                             int flags,
+                             struct sockaddr *bound, socklen_t *boundlen)
+{
+    struct socket *so;
     struct sockaddr_in gdhcp_addr;
     int fwd_flags = SS_HOSTFWD;
 
@@ -1653,15 +1664,29 @@ int slirp_add_hostxfwd(Slirp *slirp,
     }
 
     if (flags & SLIRP_HOSTFWD_UDP) {
-        if (!udpx_listen(slirp, haddr, haddrlen,
+        so = udpx_listen(slirp, haddr, haddrlen,
                                 gaddr, gaddrlen,
-                                fwd_flags))
-            return -1;
+                                fwd_flags);
     } else {
-        if (!tcpx_listen(slirp, haddr, haddrlen,
+        so = tcpx_listen(slirp, haddr, haddrlen,
                                 gaddr, gaddrlen,
-                                fwd_flags))
-            return -1;
+                                fwd_flags);
+    }
+    if (!so)
+        return -1;
+
+    /*
+     * so->fhost has already been translated for the guest, so ask the host
+     * socket itself.
+     */
+    if (bound && getsockname(so->s, bound, boundlen) < 0) {
+        int tmperrno = errno;
+
+        slirp_unregister_poll_socket(so);
+        closesocket(so->s);
+        sofree(so);
+        errno = tmperrno;
+        return -1;
     }
     return 0;
 }
