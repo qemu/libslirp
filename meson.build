@@ -358,3 +358,12 @@ tftptest = executable('tftptest', 'test/tftptest.c',
   dependencies: libslirp_deps,
 )
 test('tftp', tftptest)
+
+hostfwdtest = executable('hostfwdtest', 'test/hostfwdtest.c',
+  link_with: [lib],
+  c_args: cargs,
+  link_args: vflag,
+  include_directories: ['src'],
+  dependencies: libslirp_deps,
+)
+test('hostfwd', hostfwdtest, protocol: 'tap')

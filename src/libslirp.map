@@ -55,4 +55,5 @@ SLIRP_4.10 {
     slirp_set_disable_dns;
     slirp_set_advertised_nameservers;
     slirp_set_advertised_nameservers6;
+    slirp_add_hostxfwd_bound;
 } SLIRP_4.9;

@@ -380,6 +380,17 @@ int slirp_add_hostxfwd(Slirp *slirp,
                        const struct sockaddr *haddr, socklen_t haddrlen,
                        const struct sockaddr *gaddr, socklen_t gaddrlen,
                        int flags);
+/* Same as slirp_add_hostxfwd(), but also return the address the host socket
+ * is bound to, e.g. the port picked by the host when haddr has port 0. bound
+ * and boundlen are as for getsockname(); bound may be NULL. The returned
+ * address can be passed to slirp_remove_hostxfwd(). On failure, return -1 with
+ * errno set and do not install the forwarding. */
+SLIRP_EXPORT
+int slirp_add_hostxfwd_bound(Slirp *slirp,
+                             const struct sockaddr *haddr, socklen_t haddrlen,
+                             const struct sockaddr *gaddr, socklen_t gaddrlen,
+                             int flags,
+                             struct sockaddr *bound, socklen_t *boundlen);
 SLIRP_EXPORT
 int slirp_remove_hostxfwd(Slirp *slirp,
                           const struct sockaddr *haddr, socklen_t haddrlen,
