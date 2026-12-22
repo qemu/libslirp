@@ -628,6 +628,7 @@ findso:
                 /* ACK the SYN, send RST to refuse the connection */
                 tcp_respond(tp, ti, m, ti->ti_seq + 1, (tcp_seq)0,
                             TH_RST | TH_ACK, af);
+                m = NULL; /* tcp_respond reuses m */
             } else {
                 switch (af) {
                 case AF_INET:
